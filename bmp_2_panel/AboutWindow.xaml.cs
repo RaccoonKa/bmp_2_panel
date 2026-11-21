@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace bmp_2_panel;
 
@@ -14,6 +16,15 @@ public partial class AboutWindow : Window
     {
         if (e.ChangedButton == MouseButton.Left)
         {
+            if (e.OriginalSource is DependencyObject dep)
+            {
+                DependencyObject? curr = dep;
+                while (curr != null)
+                {
+                    if (curr is Button) return;
+                    curr = VisualTreeHelper.GetParent(curr);
+                }
+            }
             DragMove();
         }
     }
