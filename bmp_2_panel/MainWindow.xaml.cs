@@ -41,6 +41,62 @@ public partial class MainWindow
         public string Title { get; set; } = "";
         public string Subtitle { get; set; } = "";
         public string Description { get; set; } = "";
+        public string DefaultVisualKey { get; set; } = "gear";
+    }
+
+    private readonly Dictionary<string, (string ResourcePath, string Caption)> _visualAssets = new()
+    {
+        { "gear", ("/bmp_2_panel;component/assets/photos/visual_gear_lever.png", "Кулиса КПП (15), стояночный тормоз (17) и ручная подача топлива (18) — Рис. 4 ТО и ИЭ") },
+        { "pedals", ("/bmp_2_panel;component/assets/photos/visual_pedals.png", "Педальный узел мехвода: главный фрикцион (сцепление), тормоз и педаль подачи топлива") },
+        { "air", ("/bmp_2_panel;component/assets/photos/visual_air_cylinder.png", "Пневмосистема: баллон со сжатым воздухом (150 кгс/см²) и пусковой вентиль") },
+        { "fuel", ("/bmp_2_panel;component/assets/photos/visual_fuel_valve.png", "Топливная система: кран питания топливом (25) и кран подогревателя (23) на перегородке МТО") },
+        { "cockpit", ("/bmp_2_panel;component/assets/photos/visual_cockpit_overview.png", "Общий вид отделения управления: приборный щиток, штурвал и рукоятка ручного газа") },
+        { "scheme", ("/bmp_2_panel;component/assets/photos/visual_driver_scheme.png", "Рис. 4. Общая схема размещения оборудования отделения управления (ТО и ИЭ БМП-2)") }
+    };
+
+    private string _currentVisualKey = "gear";
+
+    private void SelectInstructionVisual(string key)
+    {
+        if (string.IsNullOrEmpty(key) || !_visualAssets.TryGetValue(key, out var visualInfo))
+        {
+            key = "scheme";
+            visualInfo = _visualAssets[key];
+        }
+
+        _currentVisualKey = key;
+        try
+        {
+            ImgInstructionVisual.Source = new BitmapImage(new Uri(visualInfo.ResourcePath, UriKind.Relative));
+            TxtInstructionCaption.Text = visualInfo.Caption;
+        }
+        catch
+        {
+            // Fallback in case of unexpected load issue
+        }
+
+        UpdateVisualTabHighlight();
+    }
+
+    private void UpdateVisualTabHighlight()
+    {
+        Button?[] tabs = { BtnTabGear, BtnTabPedals, BtnTabAir, BtnTabFuel, BtnTabCockpit, BtnTabScheme };
+        foreach (var btn in tabs)
+        {
+            if (btn == null) continue;
+            bool isActive = (btn.Tag as string) == _currentVisualKey;
+            btn.Background = isActive ? new SolidColorBrush(Color.FromRgb(30, 56, 37)) : new SolidColorBrush(Color.FromRgb(37, 42, 48));
+            btn.BorderBrush = isActive ? new SolidColorBrush(Color.FromRgb(64, 192, 87)) : new SolidColorBrush(Color.FromRgb(68, 76, 84));
+            btn.Foreground = isActive ? new SolidColorBrush(Color.FromRgb(64, 192, 87)) : new SolidColorBrush(Color.FromRgb(176, 188, 200));
+        }
+    }
+
+    private void BtnVisualTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is string key)
+        {
+            SelectInstructionVisual(key);
+        }
     }
 
     public MainWindow()
@@ -50,7 +106,7 @@ public partial class MainWindow
 
         Loaded += (s, e) => ResetPanelState();
 
-        EventManager.RegisterClassHandler(typeof(UIElement), PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(GlobalClickFilter));
+        PreviewMouseLeftButtonDown += GlobalClickFilter;
     }
 
     private void GlobalClickFilter(object sender, MouseButtonEventArgs e)
@@ -59,14 +115,25 @@ public partial class MainWindow
 
         if (e.OriginalSource is DependencyObject el)
         {
+            // Если открыто модальное окно инструкций, любые клики внутри него (вкладки, скролл, кнопки) полностью разрешены!
+            if (InstructionModalOverlay.Visibility == Visibility.Visible)
+            {
+                if (IsTargetOrChild(el, "InstructionModalOverlay"))
+                {
+                    return;
+                }
+                e.Handled = true;
+                return;
+            }
+
             var parentBtn = FindParent<Button>(el);
-            if (parentBtn != null && (parentBtn.Name == "BtnAbout" || parentBtn.Name == "BtnExit" || parentBtn.Name == "BtnModeSelect" || parentBtn.Content?.ToString() == "СМЕНИТЬ РЕЖИМ" || parentBtn.Content?.ToString() == "ЗАКРЫТЬ КРЫШКУ" || parentBtn.Content?.ToString() == "ВЫПОЛНЕНО / ПРОДОЛЖИТЬ"))
+            if (parentBtn != null && (parentBtn.Name == "BtnAbout" || parentBtn.Name == "BtnExit" || parentBtn.Name == "BtnModeSelect" || parentBtn.Content?.ToString() == "СМЕНИТЬ РЕЖИМ" || parentBtn.Content?.ToString() == "ЗАКРЫТЬ КРЫШКУ" || parentBtn.Content?.ToString() == "ВЫПОЛНЕНО / ПРОДОЛЖИТЬ" || parentBtn.Name.StartsWith("BtnTab")))
             {
                 return;
             }
 
             var parentBorder = FindParent<Border>(el);
-            if (parentBorder != null && (parentBorder.Name == "MainMenuOverlay" || parentBorder.Name == "TopHud" || parentBorder.Name == "FuseInfoOverlay" || parentBorder.Name == "InstructionModalOverlay"))
+            if (parentBorder != null && (parentBorder.Name == "MainMenuOverlay" || parentBorder.Name == "TopHud" || parentBorder.Name == "FuseInfoOverlay"))
             {
                 return;
             }
@@ -79,9 +146,9 @@ public partial class MainWindow
 
             string targetName = _currentTutorial[_tutorialStepIndex].TargetControlName;
 
-            if (targetName == "Intro")
+            // Инструкции не закрываются по случайному клику (переход только по кнопке "ВЫПОЛНЕНО / ПРОДОЛЖИТЬ")
+            if (targetName == "Intro" || targetName.StartsWith("Intro"))
             {
-                AdvanceTutorial("Intro");
                 e.Handled = true;
                 return;
             }
@@ -264,6 +331,7 @@ public partial class MainWindow
                 TargetControlName = "Intro", 
                 Title = "ПОДГОТОВКА К ШТАТНОМУ ПУСКУ", 
                 Subtitle = "Органы отделения управления (вне щитка)", 
+                DefaultVisualKey = "gear",
                 Description = "Согласно Руководству по эксплуатации БМП-2 перед пуском двигателя выполните:\n\n" +
                               "1. РЫЧАГ ПЕРЕКЛЮЧЕНИЯ ПЕРЕДАЧ (справа от сиденья водителя) — установить в нейтральное положение (Н).\n" +
                               "2. СТОЯНОЧНЫЙ ТОРМОЗ (рукоятка справа под щитком) — затянуть на себя до фиксации (горит табло 'ОТПУСТИ РУЧНОЙ ТОРМОЗ').\n" +
@@ -292,6 +360,7 @@ public partial class MainWindow
                 TargetControlName = "IntroPedalCheck", 
                 Title = "ВЫЖИМ СЦЕПЛЕНИЯ ПЕРЕД СТАРТОМ", 
                 Subtitle = "Главный фрикцион (педаль)", 
+                DefaultVisualKey = "pedals",
                 Description = "Непосредственно перед подачей сжатого воздуха и включением стартера:\n\n" +
                               "1. Убедитесь, что педаль главного фрикциона (крайняя левая) полностью выжата ногой до полика машины.\n" +
                               "2. Рычаг КПП находится строго в фиксированном нейтральном положении.\n" +
@@ -324,6 +393,7 @@ public partial class MainWindow
                 TargetControlName = "Intro", 
                 Title = "ПОДГОТОВКА К ПУСКУ С ПОДКАЧКОЙ", 
                 Subtitle = "Органы отделения управления (вне щитка)", 
+                DefaultVisualKey = "fuel",
                 Description = "При длительной стоянке или возможном завоздушивании топливной магистрали выполните подготовку:\n\n" +
                               "1. РЫЧАГ ПЕРЕКЛЮЧЕНИЯ ПЕРЕДАЧ (справа) — проверить нейтраль.\n" +
                               "2. СТОЯНОЧНЫЙ ТОРМОЗ (справа) — затянуть на стопор.\n" +
@@ -359,6 +429,7 @@ public partial class MainWindow
                 TargetControlName = "IntroPedalPump", 
                 Title = "КОНТРОЛЬ СЦЕПЛЕНИЯ И ТРАНСМИССИИ", 
                 Subtitle = "Педаль главного фрикциона", 
+                DefaultVisualKey = "pedals",
                 Description = "Перед включением стартера при пуске с подкачкой:\n\n" +
                               "1. Проверьте, выжата ли до отказа педаль главного фрикциона (левая).\n" +
                               "2. Рычаг переключения передач находится в нейтрали.\n" +
@@ -391,6 +462,7 @@ public partial class MainWindow
                 TargetControlName = "Intro", 
                 Title = "ПОДГОТОВКА К ПУСКУ ПРИ НИЗКИХ ТЕМПЕРАТУРАХ", 
                 Subtitle = "Проверка систем силовой установки (вне щитка)", 
+                DefaultVisualKey = "fuel",
                 Description = "При температуре окружающего воздуха ниже +5°C пуск холодного дизеля без подогрева ЗАПРЕЩЕН!\n\n" +
                               "1. РЫЧАГ КОРОБКИ ПЕРЕДАЧ (справа) — перевести в нейтраль (Н).\n" +
                               "2. СТОЯНОЧНЫЙ ТОРМОЗ (справа) — зафиксировать.\n" +
@@ -440,6 +512,7 @@ public partial class MainWindow
                 TargetControlName = "IntroGearCheck", 
                 Title = "ПРОВЕРКА ТРАНСМИССИИ ПЕРЕД ПРОКРУТКОЙ", 
                 Subtitle = "Действия рычагами и педалями (вне щитка)", 
+                DefaultVisualKey = "gear",
                 Description = "Перед непосредственным пуском коленвала промерзшей машины:\n\n" +
                               "1. Убедитесь, что педаль главного фрикциона выжата до конца (холодное масло в КПП создает сильное сопротивление).\n" +
                               "2. Проверьте легкость перемещения рычага КПП в нейтрали.\n" +
@@ -496,6 +569,7 @@ public partial class MainWindow
             TxtInstructionTitle.Text = step.Title;
             TxtInstructionSubtitle.Text = step.Subtitle;
             TxtInstructionContent.Text = step.Description;
+            SelectInstructionVisual(step.DefaultVisualKey);
             InstructionModalOverlay.Visibility = Visibility.Visible;
             return;
         }

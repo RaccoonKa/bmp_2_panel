@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:bmp_2_panel"
         mc:Ignorable="d"
         Title="Панель приборов БМП-2" 
+        Icon="assets/app_icon.png"
         WindowState="Maximized"
         WindowStyle="None"
         ResizeMode="NoResize"
@@ -423,6 +424,42 @@
                                         <TranslateTransform Y="1"/>
                                     </Setter.Value>
                                 </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="VisualTabBtn" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#252A30"/>
+            <Setter Property="Foreground" Value="#B0BCC8"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderBrush" Value="#444C54"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border" 
+                                Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="4" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#323842"/>
+                                <Setter Property="BorderBrush" Value="#50C878"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#1C2025"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -1032,9 +1069,9 @@
                 </Border>
             </Grid>
             
-            <!-- Модальное окно пошаговых инструкций отделения управления (рычаги, педали, краны) -->
+            <!-- Модальное окно пошаговых инструкций отделения управления (рычаги, педали, краны) с фото-визуализацией -->
             <Grid x:Name="InstructionModalOverlay" Background="#E6000000" Panel.ZIndex="210" Visibility="Collapsed">
-                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#1C1E20" BorderBrush="#50575E" BorderThickness="2" CornerRadius="10" Width="1060">
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#1C1E20" BorderBrush="#50575E" BorderThickness="2" CornerRadius="10" Width="1540" MaxHeight="980">
                     <Border.Effect>
                         <DropShadowEffect Color="#000000" BlurRadius="35" ShadowDepth="10" Opacity="0.95"/>
                     </Border.Effect>
@@ -1044,20 +1081,67 @@
                         <Image Source="/bmp_2_panel;component/assets/background/screw.png" Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,0,0,14" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <Image Source="/bmp_2_panel;component/assets/background/screw.png" Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,14" RenderOptions.BitmapScalingMode="HighQuality"/>
 
-                        <StackPanel Margin="55,40,55,45">
-                            <TextBlock x:Name="TxtInstructionTitle" Text="ПОДГОТОВКА К ЗАПУСКУ" FontSize="30" FontWeight="Bold" Foreground="#E2E6EA" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                            <TextBlock x:Name="TxtInstructionSubtitle" Text="ДЕЙСТВИЯ В ОТДЕЛЕНИИ УПРАВЛЕНИЯ" FontSize="18" FontWeight="SemiBold" Foreground="#40C057" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,22"/>
-                            
-                            <Border Height="1" Background="#383D42" Margin="0,0,0,22"/>
+                        <Grid Margin="45,30,45,32">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                            <ScrollViewer MaxHeight="520" VerticalScrollBarVisibility="Auto" Margin="0,0,0,30">
-                                <TextBlock x:Name="TxtInstructionContent" 
-                                           Text="Подробная инструкция по действиям механика-водителя..." 
-                                           FontSize="20" LineHeight="32" Foreground="#D5DCE2" FontFamily="Segoe UI" TextWrapping="Wrap"/>
-                            </ScrollViewer>
+                            <!-- Заголовок и подзаголовок -->
+                            <StackPanel Grid.Row="0">
+                                <TextBlock x:Name="TxtInstructionTitle" Text="ПОДГОТОВКА К ЗАПУСКУ" FontSize="30" FontWeight="Bold" Foreground="#E2E6EA" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="TxtInstructionSubtitle" Text="ДЕЙСТВИЯ В ОТДЕЛЕНИИ УПРАВЛЕНИЯ" FontSize="18" FontWeight="SemiBold" Foreground="#40C057" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                                <Border Height="1" Background="#383D42" Margin="0,0,0,18"/>
+                            </StackPanel>
 
-                            <Button Content="ВЫПОЛНЕНО / ПРОДОЛЖИТЬ" Style="{StaticResource MilitarySystemBtn}" Height="60" Width="380" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Click="BtnContinueInstruction_Click"/>
-                        </StackPanel>
+                            <!-- Основная область: 2 колонки (текст слева, визуализация справа) -->
+                            <Grid Grid.Row="1" Margin="0,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="1.05*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Левая колонка: Текст инструкции -->
+                                <ScrollViewer Grid.Column="0" MaxHeight="550" VerticalScrollBarVisibility="Auto" Margin="0,0,24,0">
+                                    <TextBlock x:Name="TxtInstructionContent" 
+                                               Text="Подробная инструкция по действиям механика-водителя..." 
+                                               FontSize="19" LineHeight="30" Foreground="#D5DCE2" FontFamily="Segoe UI" TextWrapping="Wrap"/>
+                                </ScrollViewer>
+
+                                <!-- Правая колонка: Фото / Схема узла с переключателем вкладок -->
+                                <Border Grid.Column="1" Background="#14171A" BorderBrush="#3E444A" BorderThickness="1.5" CornerRadius="8" Padding="12">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <!-- Навигационная панель по органам управления -->
+                                        <WrapPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                            <Button x:Name="BtnTabGear" Content="КУЛИСА КПП" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="gear" Click="BtnVisualTab_Click"/>
+                                            <Button x:Name="BtnTabPedals" Content="ПЕДАЛИ" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="pedals" Click="BtnVisualTab_Click"/>
+                                            <Button x:Name="BtnTabAir" Content="БАЛЛОН ВОЗДУХА" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="air" Click="BtnVisualTab_Click"/>
+                                            <Button x:Name="BtnTabFuel" Content="ТОПЛИВНЫЙ КРАН" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="fuel" Click="BtnVisualTab_Click"/>
+                                            <Button x:Name="BtnTabCockpit" Content="МЕСТО МЕХВОДА" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="cockpit" Click="BtnVisualTab_Click"/>
+                                            <Button x:Name="BtnTabScheme" Content="СХЕМА ОТСЕКА" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="scheme" Click="BtnVisualTab_Click"/>
+                                        </WrapPanel>
+
+                                        <!-- Изображение узла -->
+                                        <Border Grid.Row="1" Background="#0C0E10" BorderBrush="#2B3036" BorderThickness="1" CornerRadius="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <Image x:Name="ImgInstructionVisual" MaxHeight="470" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" RenderOptions.ClearTypeHint="Enabled"/>
+                                        </Border>
+
+                                        <!-- Подпись под фото -->
+                                        <TextBlock Grid.Row="2" x:Name="TxtInstructionCaption" Text="Узел управления отделением БМП-2" FontSize="15" FontWeight="SemiBold" Foreground="#A2B0BD" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- Кнопка подтверждения и перехода -->
+                            <Button Grid.Row="2" Content="ВЫПОЛНЕНО / ПРОДОЛЖИТЬ" Style="{StaticResource MilitarySystemBtn}" Height="56" Width="380" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Click="BtnContinueInstruction_Click"/>
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>
