@@ -5,6 +5,9 @@ out/
 [Bb]in/
 [Oo]bj/
 [Oo]ut/
+publish/
+[Pp]ublish/
+*.pdb
 
 ## Visual Studio / IDE temporary files and folders
 .vs/
