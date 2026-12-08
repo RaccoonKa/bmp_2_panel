@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
@@ -34,6 +36,29 @@ public partial class MainWindow
     private FrameworkElement? _activeKnob;
     private Point _lastKnobMousePos;
     private double _accumulatedRotation = 0; // Переменная для отслеживания степени "откручивания"
+    private IntPtr _taskbarBigIcon = IntPtr.Zero;
+    private IntPtr _taskbarSmallIcon = IntPtr.Zero;
+
+    private const int WM_SETICON = 0x0080;
+    private const int GCLP_HICON = -14;
+    private const int GCLP_HICONSM = -34;
+    private static readonly IntPtr ICON_SMALL = IntPtr.Zero;
+    private static readonly IntPtr ICON_BIG = new(1);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint ExtractIconEx(string lpszFile, int nIconIndex, out IntPtr phiconLarge, out IntPtr phiconSmall, uint nIcons);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int Msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", EntryPoint = "SetClassLongPtrW")]
+    private static extern IntPtr SetClassLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("user32.dll", EntryPoint = "SetClassLongW")]
+    private static extern int SetClassLong32(IntPtr hWnd, int nIndex, int dwNewLong);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr hIcon);
 
     private class TutorialStep
     {
@@ -103,9 +128,77 @@ public partial class MainWindow
         InitializeComponent();
         AttachDynamicHandlers();
 
-        Loaded += (s, e) => ResetPanelState();
+        Loaded += (s, e) =>
+        {
+            ResetPanelState();
+            ApplyTaskbarIcon();
+        };
 
         PreviewMouseLeftButtonDown += GlobalClickFilter;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ApplyTaskbarIcon();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        if (_taskbarBigIcon != IntPtr.Zero)
+        {
+            DestroyIcon(_taskbarBigIcon);
+            _taskbarBigIcon = IntPtr.Zero;
+        }
+        if (_taskbarSmallIcon != IntPtr.Zero)
+        {
+            DestroyIcon(_taskbarSmallIcon);
+            _taskbarSmallIcon = IntPtr.Zero;
+        }
+        base.OnClosed(e);
+    }
+
+    private void ApplyTaskbarIcon()
+    {
+        try
+        {
+            if (_taskbarBigIcon == IntPtr.Zero && _taskbarSmallIcon == IntPtr.Zero)
+            {
+                string? exePath = Environment.ProcessPath;
+                if (string.IsNullOrEmpty(exePath) || exePath.EndsWith("dotnet.exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    string candidate = System.IO.Path.Combine(AppContext.BaseDirectory, "bmp_2_panel.exe");
+                    if (System.IO.File.Exists(candidate))
+                    {
+                        exePath = candidate;
+                    }
+                }
+
+                if (string.IsNullOrEmpty(exePath)) return;
+                ExtractIconEx(exePath, 0, out _taskbarBigIcon, out _taskbarSmallIcon, 1);
+            }
+
+            IntPtr hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd != IntPtr.Zero)
+            {
+                if (_taskbarBigIcon != IntPtr.Zero)
+                {
+                    if (IntPtr.Size == 8) SetClassLongPtr64(hwnd, GCLP_HICON, _taskbarBigIcon);
+                    else SetClassLong32(hwnd, GCLP_HICON, _taskbarBigIcon.ToInt32());
+                    SendMessage(hwnd, WM_SETICON, ICON_BIG, _taskbarBigIcon);
+                }
+                if (_taskbarSmallIcon != IntPtr.Zero)
+                {
+                    if (IntPtr.Size == 8) SetClassLongPtr64(hwnd, GCLP_HICONSM, _taskbarSmallIcon);
+                    else SetClassLong32(hwnd, GCLP_HICONSM, _taskbarSmallIcon.ToInt32());
+                    SendMessage(hwnd, WM_SETICON, ICON_SMALL, _taskbarSmallIcon);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore icon fallback errors
+        }
     }
 
     private void GlobalClickFilter(object sender, MouseButtonEventArgs e)
