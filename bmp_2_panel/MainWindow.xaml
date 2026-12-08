@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:bmp_2_panel"
         mc:Ignorable="d"
         Title="Панель приборов БМП-2" 
-        Icon="assets/app_icon.png"
+        Icon="pack://application:,,,/app_icon.ico"
         WindowState="Maximized"
         WindowStyle="None"
         ResizeMode="NoResize"
@@ -408,7 +408,7 @@
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.5" Color="#000000"/>
                             </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="14,6"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -526,6 +526,10 @@
                 <ToggleButton x:Name="ToggleL6" Style="{StaticResource MilitaryToggle2Pos}" Canvas.Left="440" Canvas.Top="160" Click="ToggleSwitch_Click"/>
                 <ToggleButton x:Name="ToggleL7" Style="{StaticResource MilitaryToggle2PosV4}" Canvas.Left="510" Canvas.Top="160" Click="ToggleSwitch_Click"/>
                 <ToggleButton x:Name="ToggleL8" Style="{StaticResource MilitaryToggle2PosV3}" Canvas.Left="580" Canvas.Top="160" Click="ToggleSwitch_Click"/>
+
+                <!-- Предохранительные дужки слева (2 шт. у крайнего тумблера) -->
+                <Image Source="/bmp_2_panel;component/assets/buttons/guard_bracket.png" Width="102" Height="204" Canvas.Left="68" Canvas.Top="123" Panel.ZIndex="15" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Image Source="/bmp_2_panel;component/assets/buttons/guard_bracket.png" Width="102" Height="204" Canvas.Left="138" Canvas.Top="123" Panel.ZIndex="15" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
                 
                 <Image x:Name="DesignationLeftPanel" 
                        Source="/bmp_2_panel;component/assets/designations/left_panel.png" 
@@ -712,6 +716,11 @@
                 <ToggleButton x:Name="ToggleR6" Style="{StaticResource MilitaryToggle2PosV3}" Canvas.Left="1560" Canvas.Top="160" Click="ToggleSwitch_Click"/>
                 <ToggleButton x:Name="ToggleR7" Style="{StaticResource MilitaryToggle2PosV2}" Canvas.Left="1630" Canvas.Top="160" Click="ToggleSwitch_Click"/>
                 <ToggleButton x:Name="ToggleR8" Style="{StaticResource MilitaryToggle2Pos}" Canvas.Left="1700" Canvas.Top="160" Click="ToggleSwitch_Click"/>
+
+                <!-- Предохранительные дужки справа (3 шт. у крайних тумблеров) -->
+                <Image Source="/bmp_2_panel;component/assets/buttons/guard_bracket.png" Width="102" Height="204" Canvas.Left="1608" Canvas.Top="123" Panel.ZIndex="15" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Image Source="/bmp_2_panel;component/assets/buttons/guard_bracket.png" Width="102" Height="204" Canvas.Left="1678" Canvas.Top="123" Panel.ZIndex="15" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Image Source="/bmp_2_panel;component/assets/buttons/guard_bracket.png" Width="102" Height="204" Canvas.Left="1748" Canvas.Top="123" Panel.ZIndex="15" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
 
                 <Image x:Name="LampTopR" 
                        Source="/bmp_2_panel;component/assets/lights/red.png" 
@@ -1044,14 +1053,16 @@
                         <Image Source="/bmp_2_panel;component/assets/background/screw.png" Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,10" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <Image Source="/bmp_2_panel;component/assets/background/screw.png" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10" RenderOptions.BitmapScalingMode="HighQuality"/>
 
-                        <StackPanel Margin="40,35,40,35">
+                        <StackPanel Margin="40,32,40,35">
+                            <Image Source="/bmp_2_panel;component/assets/app_icon.png" Width="62" Height="62" HorizontalAlignment="Center" Margin="0,0,0,10" RenderOptions.BitmapScalingMode="HighQuality"/>
                             <TextBlock Text="ТРЕНАЖЕР БМП-2" FontSize="24" FontWeight="Bold" Foreground="#E2E6EA" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                            <TextBlock Text="ВЫБЕРИТЕ СЦЕНАРИЙ ПОДГОТОВКИ" FontSize="13" FontWeight="SemiBold" Foreground="#778088" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+                            <TextBlock Text="ВЫБЕРИТЕ СЦЕНАРИЙ ПОДГОТОВКИ" FontSize="13" FontWeight="SemiBold" Foreground="#778088" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,26"/>
                             
                             <Button Content="СВОБОДНОЕ ОЗНАКОМЛЕНИЕ" Style="{StaticResource MilitarySystemBtn}" Height="55" Margin="0,0,0,15" Tag="Free" Click="BtnModeSelect_Click"/>
-                            <Button Content="ШТАТНЫЙ ПУСК ДВИГАТЕЛЯ" Style="{StaticResource MilitarySystemBtn}" Height="55" Margin="0,0,0,15" Tag="Normal" Click="BtnModeSelect_Click"/>
-                            <Button Content="ПУСК ДВИГАТЕЛЯ С ПОДКАЧКОЙ" Style="{StaticResource MilitarySystemBtn}" Height="55" Margin="0,0,0,15" Tag="Pump" Click="BtnModeSelect_Click"/>
-                            <Button Content="ЗИМНИЙ ПУСК С ПОДОГРЕВОМ" Style="{StaticResource MilitarySystemBtn}" Height="55" Margin="0,0,0,30" Tag="Winter" Click="BtnModeSelect_Click"/>
+                            <Button Content="КОМБИНИРОВАННЫЙ ПУСК ДВИГАТЕЛЯ" Style="{StaticResource MilitarySystemBtn}" Height="55" Margin="0,0,0,15" Tag="Combined" Click="BtnModeSelect_Click"/>
+                            <Button Content="ПУСК ДВИГАТЕЛЯ СЖАТЫМ ВОЗДУХОМ" Style="{StaticResource MilitarySystemBtn}" Height="55" Margin="0,0,0,15" Tag="Air" Click="BtnModeSelect_Click"/>
+                            <Button Content="ЗИМНИЙ ПУСК С ПОДОГРЕВОМ" Style="{StaticResource MilitarySystemBtn}" Height="55" Margin="0,0,0,15" Tag="Winter" Click="BtnModeSelect_Click"/>
+                            <Button Content="ПУСК ОТ ВНЕШНЕГО ИСТОЧНИКА ТОКА" Style="{StaticResource MilitarySystemBtn}" Height="55" Margin="0,0,0,30" Tag="External" Click="BtnModeSelect_Click"/>
 
                             <Border Height="1" Background="#383D42" Margin="0,0,0,25"/>
 
@@ -1090,8 +1101,8 @@
 
                             <!-- Заголовок и подзаголовок -->
                             <StackPanel Grid.Row="0">
-                                <TextBlock x:Name="TxtInstructionTitle" Text="ПОДГОТОВКА К ЗАПУСКУ" FontSize="30" FontWeight="Bold" Foreground="#E2E6EA" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                <TextBlock x:Name="TxtInstructionSubtitle" Text="ДЕЙСТВИЯ В ОТДЕЛЕНИИ УПРАВЛЕНИЯ" FontSize="18" FontWeight="SemiBold" Foreground="#40C057" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                                <TextBlock x:Name="TxtInstructionTitle" Text="ПОДГОТОВКА К ЗАПУСКУ" FontSize="30" FontWeight="Bold" Foreground="#E2E6EA" FontFamily="Segoe UI" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="TxtInstructionSubtitle" Text="ДЕЙСТВИЯ В ОТДЕЛЕНИИ УПРАВЛЕНИЯ" FontSize="18" FontWeight="SemiBold" Foreground="#40C057" FontFamily="Segoe UI" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,16"/>
                                 <Border Height="1" Background="#383D42" Margin="0,0,0,18"/>
                             </StackPanel>
 
@@ -1125,7 +1136,6 @@
                                             <Button x:Name="BtnTabAir" Content="БАЛЛОН ВОЗДУХА" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="air" Click="BtnVisualTab_Click"/>
                                             <Button x:Name="BtnTabFuel" Content="ТОПЛИВНЫЙ КРАН" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="fuel" Click="BtnVisualTab_Click"/>
                                             <Button x:Name="BtnTabCockpit" Content="МЕСТО МЕХВОДА" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="cockpit" Click="BtnVisualTab_Click"/>
-                                            <Button x:Name="BtnTabScheme" Content="СХЕМА ОТСЕКА" Style="{StaticResource VisualTabBtn}" Margin="3,3" Tag="scheme" Click="BtnVisualTab_Click"/>
                                         </WrapPanel>
 
                                         <!-- Изображение узла -->
@@ -1134,7 +1144,7 @@
                                         </Border>
 
                                         <!-- Подпись под фото -->
-                                        <TextBlock Grid.Row="2" x:Name="TxtInstructionCaption" Text="Узел управления отделением БМП-2" FontSize="15" FontWeight="SemiBold" Foreground="#A2B0BD" FontFamily="Segoe UI" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                        <TextBlock Grid.Row="2" x:Name="TxtInstructionCaption" Text="Узел управления отделением БМП-2" FontSize="15" FontWeight="SemiBold" Foreground="#A2B0BD" FontFamily="Segoe UI" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                                     </Grid>
                                 </Border>
                             </Grid>
