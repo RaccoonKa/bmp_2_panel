@@ -2,7 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="О программе"
-        Width="720" Height="470"
+        Icon="pack://application:,,,/app_icon.ico"
+        Width="780"
+        SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -48,22 +50,56 @@
 
             <Button x:Name="BtnCloseAbout" Style="{StaticResource ModalCloseBtn}" Width="36" Height="36" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" Panel.ZIndex="100" Click="CloseButton_Click"/>
 
-            <StackPanel Margin="34,22,48,22">
-                <TextBlock Text="ИНТЕРАКТИВНЫЙ ТРЕНАЖЕР БМП-2" FontSize="17" FontWeight="Bold" Foreground="#E2E6EA" FontFamily="Segoe UI"/>
-                <TextBlock Text="СИСТЕМА КОНТРОЛЯ И ИНДИКАЦИИ ЩИТКА МЕХАНИКА-ВОДИТЕЛЯ" FontSize="11" FontWeight="SemiBold" Foreground="#778088" FontFamily="Segoe UI" Margin="0,3,0,0"/>
+            <StackPanel Margin="36,24,48,26">
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Image Grid.Column="0"
+                           Source="/bmp_2_panel;component/assets/app_icon.png"
+                           Width="52" Height="52"
+                           Margin="0,0,16,0"
+                           VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="ИНТЕРАКТИВНЫЙ ТРЕНАЖЕР БМП-2" FontSize="18" FontWeight="Bold" Foreground="#E2E6EA" FontFamily="Segoe UI" TextWrapping="Wrap"/>
+                        <TextBlock Text="СИСТЕМА КОНТРОЛЯ, ИНДИКАЦИИ И ОБУЧЕНИЯ ПУСКУ ДВИГАТЕЛЯ УТД-20С1" FontSize="11.5" FontWeight="SemiBold" Foreground="#778088" FontFamily="Segoe UI" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Grid>
 
-                <Border Height="1" Background="#383D42" Margin="0,14,0,16"/>
+                <Border Height="1" Background="#383D42" Margin="0,14,0,14"/>
 
-                <TextBlock TextWrapping="Wrap" FontSize="13.5" LineHeight="20" Foreground="#B0B8C0" FontFamily="Segoe UI">
-                    Программный комплекс предназначен для изучения расположения органов управления, световой сигнализации и контрольно-измерительных приборов боевой машины пехоты БМП-2. Программа воспроизводит двухпозиционные тумблеры, аварийные защитные колпачки, регуляторы подсветки и аналоговые шкалы датчиков в режиме реального времени.
+                <TextBlock TextWrapping="Wrap" FontSize="13.5" LineHeight="20" Foreground="#C4CCD4" FontFamily="Segoe UI">
+                    Программный комплекс предназначен для изучения расположения органов управления, световой сигнализации и контрольно-измерительных приборов щитка механика-водителя боевой машины пехоты БМП-2, а также отработки штатных процедур пуска дизельного двигателя УТД-20С1.
                 </TextBlock>
 
-                <Border Height="1" Background="#383D42" Margin="0,22,0,14"/>
+                <TextBlock Text="ОСНОВНЫЕ ВОЗМОЖНОСТИ И РЕЖИМЫ:" FontSize="12" FontWeight="Bold" Foreground="#40C057" FontFamily="Segoe UI" Margin="0,14,0,8"/>
 
-                <StackPanel HorizontalAlignment="Right">
-                    <TextBlock Text="Выполнил: Кравчук Светозар Кириллович" FontSize="13" FontWeight="SemiBold" Foreground="#D5DCE2" FontFamily="Segoe UI" TextAlignment="Right"/>
-                    <TextBlock Text="Научный руководитель: Рак Евгений Николаевич" FontSize="13" FontWeight="SemiBold" Foreground="#959FA8" FontFamily="Segoe UI" TextAlignment="Right" Margin="0,4,0,0"/>
+                <StackPanel Margin="6,0,0,0">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="19" Foreground="#B0B8C0" FontFamily="Segoe UI" Margin="0,0,0,4">
+                        • Свободное ознакомление — интерактивное описание каждого тумблера, кнопки под защитным колпачком, сигнальной лампы, АЗС и аналогового прибора.
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="19" Foreground="#B0B8C0" FontFamily="Segoe UI" Margin="0,0,0,4">
+                        • Четыре сценария пуска двигателя: комбинированный (опережающий стартер С5-2С + сжатый воздух), сжатым воздухом, зимний с форсуночным подогревателем и от внешнего источника тока.
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="19" Foreground="#B0B8C0" FontFamily="Segoe UI" Margin="0,0,0,4">
+                        • Визуальное сопровождение отделения управления: фото и схемы рычага КПП, стояночного тормоза, педального узла, воздушного баллона и перегородки МТО.
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="19" Foreground="#B0B8C0" FontFamily="Segoe UI">
+                        • Реалистичная панель: тактильные защитные скобы крайних тумблеров, дневной и ночной режимы подсветки шкал, разборный держатель АЗС и анимация приборов при запуске.
+                    </TextBlock>
                 </StackPanel>
+
+                <Border Height="1" Background="#383D42" Margin="0,16,0,14"/>
+
+                <Grid>
+                    <TextBlock Text="Платформа: .NET 8 (WPF)  |  По материалам ТО и ИЭ БМП-2" FontSize="11.5" Foreground="#6F7880" FontFamily="Segoe UI" VerticalAlignment="Bottom" HorizontalAlignment="Left"/>
+                    <StackPanel HorizontalAlignment="Right">
+                        <TextBlock Text="Выполнил: Кравчук Светозар Кириллович" FontSize="13" FontWeight="SemiBold" Foreground="#D5DCE2" FontFamily="Segoe UI" TextAlignment="Right"/>
+                        <TextBlock Text="Научный руководитель: Рак Евгений Николаевич" FontSize="13" FontWeight="SemiBold" Foreground="#959FA8" FontFamily="Segoe UI" TextAlignment="Right" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
             </StackPanel>
         </Grid>
     </Border>
